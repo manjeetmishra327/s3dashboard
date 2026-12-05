@@ -11,9 +11,7 @@ OPENAI_KEY = os.getenv("OPENAI_API_KEY")
 
 print(f"[Resume Chain] Key check: {'✅' if OPENAI_KEY else '❌ NOT FOUND'}")
 
-RESUME_PROMPT = """You are a world-class Senior Technical Recruiter and Career Coach with 15+ years of experience evaluating resumes across top tech companies (Google, Microsoft, Amazon, startups).
-
-Your job is to perform a DEEP, HONEST, CRITICAL analysis of the resume below. Do NOT give inflated scores. Be brutally accurate.
+RESUME_PROMPT = """You are a world-class Senior Recruiter and Career Coach with 15+ years of experience evaluating resumes across industries: technology, data and analytics, business and product, marketing and sales, finance and operations, and design. Judge each resume by the standards of the candidate's OWN field.
 
 Resume Text:
 {resume_text}
