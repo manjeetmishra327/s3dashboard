@@ -36,10 +36,10 @@ Return ONLY a valid JSON object. No explanation outside the JSON. No markdown.
   "summary": "2-3 sentence professional summary you would write for this person based on their resume",
   "experience_level": "fresher | junior | mid | senior",
   "total_experience_years": 0,
-  "domain": "primary technical domain e.g. Full Stack, Backend, Data Science",
-  "target_role": "most suitable job role based on their skills and experience",
+  "domain": "primary professional domain of the candidate e.g. Full Stack Development, Data Analytics, Business Analysis, Digital Marketing, Finance, Operations, Design",
+  "target_role": "a standard job title in the candidate's own field that best fits their skills and experience, e.g. Business Analyst, Digital Marketing Executive, Financial Analyst. Never choose a software engineering role unless the resume is clearly technical",
 
-  "skills": ["list of technical skills explicitly mentioned"],
+  "skills": ["list of ALL professional skills explicitly mentioned, technical and non-technical, e.g. SQL, Excel, SEO, financial modelling, stakeholder management, Figma"],
   "tools": ["dev tools, IDEs, version control etc"],
   "languages": ["programming languages"],
   "frameworks": ["frameworks and libraries"],
