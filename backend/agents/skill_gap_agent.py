@@ -265,16 +265,28 @@ def _resolve_skill(raw: str) -> str:
         return cleaned
     if cleaned in SKILL_ALIASES:
         return SKILL_ALIASES[cleaned]
-    # partial match
+    # whole-word match only, and never for very short keys
     for key in RESOURCE_MAP:
-        if key in cleaned or cleaned in key:
+        if len(key) < 3:
+            continue
+        pattern = r'(?<![a-z0-9+#.])' + re.escape(key) + r'(?![a-z0-9+#])'
+        if re.search(pattern, cleaned):
             return key
     return cleaned
 
 
 def _get_resources(skill: str) -> list:
     resolved = _resolve_skill(skill)
-    return RESOURCE_MAP.get(resolved, [])
+    found = RESOURCE_MAP.get(resolved, [])
+    if found:
+        return found
+    # No curated entry: give safe search links (a search URL can never be a hallucinated link)
+    from urllib.parse import quote_plus
+    q = quote_plus(skill)
+    return [
+        {"title": f"Courses: {skill}", "platform": "Coursera", "url": f"https://www.coursera.org/search?query={q}", "type": "search"},
+        {"title": f"Tutorials: {skill}", "platform": "YouTube", "url": f"https://www.youtube.com/results?search_query={q}+tutorial", "type": "search"},
+    ]
 
 
 def _extract_skill_keywords(jobs: list) -> Counter:
@@ -395,7 +407,7 @@ async def run_skill_gap_agent(user_id: str, target_role: str = None) -> dict:
         user_skills_str = ", ".join([str(s) for s in user_skills[:30]])
         market_str = ", ".join(top_market_skills) if top_market_skills else "Not available"
 
-        system_prompt = """You are a senior technical career advisor.
+        system_prompt = """You are a senior career advisor with expertise across industries.
 Analyse the candidate's skills vs market demand and identify the most impactful skill gaps.
 Be specific, realistic, and honest.
 Return ONLY valid JSON — no markdown, no preamble."""
