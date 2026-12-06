@@ -383,23 +383,18 @@ async def run_skill_gap_agent(user_id: str, target_role: str = None) -> dict:
 
         # ── Step 2: Fetch live market data ───────────────────────────────────
         market_skills = Counter()
+        jobs_count = 0
         try:
-            from scrapers.jsearch import fetch_jobs_jsearch
-            live_jobs = await fetch_jobs_jsearch(target_role, location="India")
-            if live_jobs:
-                market_skills = _extract_skill_keywords(live_jobs)
-                logger.info(f"[SkillGap] Market data: {len(live_jobs)} jobs, top skills: {market_skills.most_common(10)}")
+            from utils.market_skills import extract_market_skills
+            market_jobs = await get_jobs(user_id)          # reuse already-scraped jobs (saves JSearch quota)
+            if len(market_jobs) < 5:
+                from scrapers.jsearch import fetch_jobs_jsearch
+                market_jobs = await fetch_jobs_jsearch(target_role, location="India")
+            jobs_count = len(market_jobs)
+            market_skills = await extract_market_skills(market_jobs, target_role)
+            logger.info(f"[SkillGap] Market data: {jobs_count} jobs, top skills: {market_skills.most_common(10)}")
         except Exception as e:
-            logger.warning(f"[SkillGap] JSearch fetch failed (non-fatal): {e}")
-
-        # Also pull from saved jobs as fallback
-        try:
-            saved_jobs = await get_jobs(user_id)
-            if saved_jobs:
-                saved_skill_counter = _extract_skill_keywords(saved_jobs)
-                market_skills.update(saved_skill_counter)
-        except Exception as e:
-            logger.warning(f"[SkillGap] Saved jobs fetch failed (non-fatal): {e}")
+            logger.warning(f"[SkillGap] Market data failed (non-fatal): {e}")
 
         top_market_skills = [s for s, _ in market_skills.most_common(20)]
 
