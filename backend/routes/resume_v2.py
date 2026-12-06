@@ -50,6 +50,7 @@ async def analyze_resume(
             agent_result = await run_resume_agent(file_bytes, user_id)
             if agent_result["success"]:
                 profile = agent_result["profile"]
+                result["data"]["target_role"] = profile.get("target_role") or result["data"].get("target_role")
                 profile["ai_profile_score"] = result["data"]["overall_score"]
                 await save_ai_profile(user_id, profile)
                 print(f"[Resume v2] Profile synced for user: {user_id}")
