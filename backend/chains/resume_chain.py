@@ -40,7 +40,7 @@ Return ONLY a valid JSON object. No explanation outside the JSON. No markdown.
   "target_role": "a standard job title in the candidate's own field that best fits their skills and experience, e.g. Business Analyst, Digital Marketing Executive, Financial Analyst. Never choose a software engineering role unless the resume is clearly technical",
 
   "skills": ["list of ALL professional skills explicitly mentioned, technical and non-technical, e.g. SQL, Excel, SEO, financial modelling, stakeholder management, Figma"],
-  "tools": ["dev tools, IDEs, version control etc"],
+  "tools": ["software and tools used, e.g. Git, Tableau, HubSpot, Salesforce, Jira, Figma, Excel"],
   "languages": ["programming languages"],
   "frameworks": ["frameworks and libraries"],
   "databases": ["databases mentioned"],
@@ -87,7 +87,7 @@ Return ONLY a valid JSON object. No explanation outside the JSON. No markdown.
   ],
 
   "missing_keywords": [
-    "important keywords missing for their target role that recruiters search for e.g. System Design, CI/CD, Docker"
+    "important keywords missing for their target role that recruiters search for, e.g. System Design or CI/CD for engineers, requirements gathering or BRD for business analysts, SEO or Google Analytics for marketers"
   ],
 
   "section_rewrites": {{
