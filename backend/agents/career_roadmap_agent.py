@@ -55,57 +55,19 @@ def get_resource(key: str) -> dict:
 
 
 # ─── Step 1: Fetch real market demand via JSearch ────────────────────────────
-async def fetch_market_skills(target_role: str) -> dict:
-    if not JSEARCH_KEY:
-        return {}
-
-    skill_keywords = [
-        "python","javascript","typescript","react","nextjs","node","express","fastapi",
-        "django","flask","mongodb","postgresql","mysql","redis","docker","kubernetes",
-        "aws","gcp","azure","git","graphql","rest api","microservices","system design",
-        "machine learning","langchain","openai","tailwind","vue","angular"
-    ]
-
+async def fetch_market_skills(target_role: str, user_id: str = None) -> dict:
+    """Live market demand for ANY role: LLM extracts skills, code counts them."""
     try:
-        async with httpx.AsyncClient(timeout=10) as http:
-            resp = await http.get(
-                "https://jsearch.p.rapidapi.com/search",
-                params={"query": target_role, "num_pages": "2", "date_posted": "month"},
-                headers={
-                    "X-RapidAPI-Key":  JSEARCH_KEY,
-                    "X-RapidAPI-Host": "jsearch.p.rapidapi.com"
-                }
-            )
-        if resp.status_code != 200:
-            return {}
-
-        jobs = resp.json().get("data", [])
-        if not jobs:
-            return {}
-
-        combined_text = " ".join([
-            (j.get("job_description", "") + " " + j.get("job_title", "")).lower()
-            for j in jobs[:20]
-        ])
-
-        counts = {}
-        for skill in skill_keywords:
-            counts[skill] = combined_text.count(skill.lower())
-
-        if not counts or max(counts.values()) == 0:
-            return {}
-
-        max_count = max(counts.values())
-        demand = {
-            skill: round((count / max_count) * 100)
-            for skill, count in counts.items()
-            if count > 0
-        }
-        return dict(sorted(demand.items(), key=lambda x: -x[1])[:15])
-
+        from utils.market_skills import extract_market_skills, demand_percentages
+        from database.mongo import get_jobs
+        jobs = await get_jobs(user_id) if user_id else []
+        if len(jobs) < 5:
+            from scrapers.jsearch import fetch_jobs_jsearch
+            jobs = await fetch_jobs_jsearch(target_role, location="India")
+        counter = await extract_market_skills(jobs, target_role)
+        return demand_percentages(counter, top=15)
     except Exception:
         return {}
-
 
 # ─── Step 2: Load full user context from MongoDB ─────────────────────────────
 async def load_user_context(user_id: str) -> dict:

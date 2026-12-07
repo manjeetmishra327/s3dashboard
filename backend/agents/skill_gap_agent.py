@@ -485,7 +485,7 @@ Return JSON in exactly this format:
             "total_gaps": len(enriched_gaps),
             "critical_count": sum(1 for g in enriched_gaps if g.get("priority") == "critical"),
             "market_data_available": len(market_skills) > 0,
-            "jobs_analysed": len(market_skills),
+            "jobs_analysed": jobs_count,
         }
 
         return {"success": True, "data": result}
