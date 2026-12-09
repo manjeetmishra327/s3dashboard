@@ -81,10 +81,15 @@ async def _get_active_session(db, session_id: str, user_id: str) -> dict:
 
 
 async def _get_resume_text(db, user_id: str) -> str:
-    """Pull latest parsed resume text for the user."""
+    """Build a short resume summary from the saved AI profile."""
     try:
-        user = await db["users"].find_one({"_id": user_id})
-        return user.get("resume_text", "") if user else ""
+        doc = await db["ai_profiles"].find_one({"user_id": user_id}) or {}
+        p = doc.get("profile") or {}
+        skills = p.get("skills") or []
+        parts = [str(p.get("summary", "")), "Skills: " + ", ".join(str(s) for s in skills[:25])]
+        for e in (p.get("experience") or [])[:3]:
+            parts.append(f"{e.get('role', '')} at {e.get('company', '')}")
+        return "\n".join(x for x in parts if x.strip())
     except Exception:
         return ""
 
@@ -107,6 +112,10 @@ async def start_interview(
     )
 
     resume_text = await _get_resume_text(db, user_id)
+    target_role = ""
+    if body.interview_type == "role_based":
+        prof = await db["ai_profiles"].find_one({"user_id": user_id}) or {}
+        target_role = (prof.get("profile") or {}).get("target_role") or "Professional"
 
     try:
         first_question = await generate_question(
@@ -117,7 +126,8 @@ async def start_interview(
             question_number=1,
             total_questions=body.total_questions,
             experience_level=body.experience_level,  
-            company_tier=body.company_tier,           
+            company_tier=body.company_tier,       
+            target_role=target_role,    
         )
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e))
@@ -256,6 +266,7 @@ async def submit_answer(
             total_questions=total_questions,
             experience_level=session.get("experience_level", "junior"), 
             company_tier=session.get("company_tier", "any"),
+            target_role=session.get("target_role", ""),
         )
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e))

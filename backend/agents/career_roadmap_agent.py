@@ -126,6 +126,7 @@ For resource_key, use ONLY these exact strings: javascript, typescript, react, n
 angular, css, tailwind, python, fastapi, django, flask, nodejs, express, mongodb, postgresql,
 sql, redis, docker, kubernetes, aws, gcp, git, cicd, dsa, system_design, ml, langchain,
 openai_api, interview, linkedin, networking, project, practice
+If none of those keys fits the task (for example a non-technical topic), use "default".
 
 Return ONLY valid JSON (no markdown):
 {{
@@ -245,7 +246,7 @@ async def run_career_roadmap_agent(user_id: str) -> dict:
             return {"success": False, "error": "No target role found. Please complete your profile first."}
 
         # 2. Real market demand
-        market_demand = await fetch_market_skills(ctx["target_role"])
+        market_demand = await fetch_market_skills(ctx["target_role"], user_id)
         market_str = (
             "\n".join([f"  - {skill}: {score}% demand" for skill, score in list(market_demand.items())[:10]])
             if market_demand else "  (Market data unavailable – using profile-based priorities)"
@@ -282,6 +283,10 @@ async def run_career_roadmap_agent(user_id: str) -> dict:
             for week in month.get("weeks", []):
                 for task in week.get("tasks", []):
                     res = get_resource(task.get("resource_key", "default"))
+                    if res is RESOURCES["default"]:
+                        from urllib.parse import quote_plus
+                        q = quote_plus(task.get("title", ""))
+                        res = {"name": "Search courses", "url": f"https://www.coursera.org/search?query={q}"}
                     task["resource_name"] = res["name"]
                     task["resource_url"]  = res["url"]
                     task["completed"]     = False

@@ -114,6 +114,12 @@ INTERVIEW_CONFIGS = {
         "answer_format": "Use the STAR method: Situation → Task → Action → Result. Be specific with real examples.",
         "question_type": "hr",
     },
+    "role_based": {
+        "label": "Role-Based Interview",
+        "focus": "the core competencies, tools, scenarios and decisions typical of the candidate's target role",
+        "answer_format": "Structure the answer: context, your approach, the reasoning behind it, and the outcome or measurable result. Use real examples where possible.",
+        "question_type": "role_based",
+    },
     "mixed": {
         "label": "Mixed (Full Loop)",
         "focus": "combination of DSA, system design, and behavioural questions as seen in full interview loops at product companies",
@@ -150,8 +156,15 @@ async def generate_question(
     total_questions: int,
     experience_level: str = "junior",
     company_tier: str = "any",
+    target_role: str = "",
 ) -> dict:
-    config = INTERVIEW_CONFIGS.get(interview_type, INTERVIEW_CONFIGS["mixed"])
+    config = dict(INTERVIEW_CONFIGS.get(interview_type, INTERVIEW_CONFIGS["mixed"]))
+    if interview_type == "role_based" and target_role:
+        config["label"] = f"{target_role} Interview"
+        config["focus"] = (
+            f"the core competencies, tools, real-world scenarios, case-style and situational "
+            f"questions that a {target_role} is expected to handle on the job"
+        )
     prev_q_text = "\n".join([f"{i+1}. {q}" for i, q in enumerate(previous_questions)]) or "None"
 
     # Progressive difficulty
