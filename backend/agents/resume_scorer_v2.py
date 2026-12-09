@@ -139,7 +139,7 @@ ats_optimization (25% weight):
   ],
   "strengths": ["strength 1", "strength 2", "strength 3"],
   "critical_fixes": ["most impactful fix 1", "fix 2", "fix 3"],
-  "target_role": "detected target role",
+  "target_role": "standard job title in the candidate's own field; never a software engineering role unless the resume is clearly technical",
   "experience_years": 0,
   "ats_score": 0,
   "jd_match": null,
