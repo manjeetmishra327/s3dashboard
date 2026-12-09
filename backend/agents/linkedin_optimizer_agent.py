@@ -59,7 +59,7 @@ Return ONLY this JSON:
 Return ONLY valid JSON."""
 
 
-REWRITE_PROMPT = """You are a world-class LinkedIn copywriter who has helped 10,000+ professionals land jobs at FAANG companies.
+REWRITE_PROMPT = """You are a world-class LinkedIn copywriter who has helped 10,000+ professionals across industries land jobs at top companies.
 
 Rewrite each section of this LinkedIn profile for maximum recruiter appeal and ATS searchability.
 Target role: {target_role}
